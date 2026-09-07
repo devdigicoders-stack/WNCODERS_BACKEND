@@ -44,6 +44,15 @@ const blogSchema = new mongoose.Schema(
     tags: {
       type: [String],
       default: [],
+    },
+    faqs: {
+      type: [
+        {
+          question: { type: String, required: true },
+          answer: { type: String, required: true }
+        }
+      ],
+      default: []
     }
   },
   { timestamps: true }

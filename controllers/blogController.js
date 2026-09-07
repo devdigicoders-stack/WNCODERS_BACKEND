@@ -51,7 +51,7 @@ exports.getBlogBySlug = async (req, res) => {
 // @access  Private (Admin)
 exports.createBlog = async (req, res) => {
   try {
-    const { title, excerpt, content, category, author, readTime, image, tags } = req.body;
+    const { title, excerpt, content, category, author, readTime, image, tags, faqs } = req.body;
     
     // Generate slug from title
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
@@ -71,7 +71,8 @@ exports.createBlog = async (req, res) => {
       author,
       readTime,
       image,
-      tags: tags ? (Array.isArray(tags) ? tags : tags.split(',').map(t => t.trim()).filter(Boolean)) : []
+      tags: tags ? (Array.isArray(tags) ? tags : tags.split(',').map(t => t.trim()).filter(Boolean)) : [],
+      faqs: faqs ? (typeof faqs === 'string' ? JSON.parse(faqs) : faqs) : []
     });
 
     const savedBlog = await blog.save();
@@ -89,6 +90,13 @@ exports.updateBlog = async (req, res) => {
     let updateData = { ...req.body };
     if (updateData.tags && typeof updateData.tags === 'string') {
       updateData.tags = updateData.tags.split(',').map(t => t.trim()).filter(Boolean);
+    }
+    if (updateData.faqs && typeof updateData.faqs === 'string') {
+      try {
+        updateData.faqs = JSON.parse(updateData.faqs);
+      } catch (err) {
+        // Leave as is or handle error
+      }
     }
 
     const updatedBlog = await Blog.findByIdAndUpdate(

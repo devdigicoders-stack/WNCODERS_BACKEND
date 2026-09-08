@@ -51,10 +51,15 @@ exports.getBlogBySlug = async (req, res) => {
 // @access  Private (Admin)
 exports.createBlog = async (req, res) => {
   try {
-    const { title, excerpt, content, category, author, readTime, image, tags, faqs } = req.body;
+    const { title, excerpt, content, category, author, readTime, image, tags, faqs, slug: providedSlug } = req.body;
     
-    // Generate slug from title
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    // Generate slug from provided slug or title
+    let slug = '';
+    if (providedSlug && providedSlug.trim() !== '') {
+      slug = providedSlug.toLowerCase().replace(/[^a-z0-9\-]+/g, '-').replace(/(^-|-$)+/g, '');
+    } else {
+      slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    }
 
     // Check if slug already exists
     const existingBlog = await Blog.findOne({ slug });
@@ -88,6 +93,18 @@ exports.createBlog = async (req, res) => {
 exports.updateBlog = async (req, res) => {
   try {
     let updateData = { ...req.body };
+    
+    // Handle custom slug update
+    if (updateData.slug !== undefined) {
+      if (updateData.slug.trim() !== '') {
+        updateData.slug = updateData.slug.toLowerCase().replace(/[^a-z0-9\-]+/g, '-').replace(/(^-|-$)+/g, '');
+      } else if (updateData.title) {
+        updateData.slug = updateData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+      } else {
+        delete updateData.slug;
+      }
+    }
+
     if (updateData.tags && typeof updateData.tags === 'string') {
       updateData.tags = updateData.tags.split(',').map(t => t.trim()).filter(Boolean);
     }

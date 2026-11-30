@@ -1,5 +1,12 @@
 const TeamMember = require('../models/TeamMember');
 
+// Helper to strip API domain/port from uploaded image paths so only clean relative path is stored
+const sanitizeImageUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  const match = url.match(/^(?:https?:\/\/[^\/]+)?(\/uploads\/.+)$/i);
+  return match ? match[1] : url;
+};
+
 // @desc    Get all team members
 // @route   GET /api/team-members
 // @access  Public
@@ -44,7 +51,7 @@ const createTeamMember = async (req, res) => {
       name,
       role,
       description,
-      imageUrl,
+      imageUrl: sanitizeImageUrl(imageUrl),
       category,
       status,
       socialLinks,
@@ -67,7 +74,9 @@ const updateTeamMember = async (req, res) => {
       teamMember.name = req.body.name || teamMember.name;
       teamMember.role = req.body.role || teamMember.role;
       teamMember.description = req.body.description || teamMember.description;
-      teamMember.imageUrl = req.body.imageUrl || teamMember.imageUrl;
+      if (req.body.imageUrl !== undefined) {
+        teamMember.imageUrl = sanitizeImageUrl(req.body.imageUrl);
+      }
       teamMember.category = req.body.category || teamMember.category;
       teamMember.status = req.body.status || teamMember.status;
       

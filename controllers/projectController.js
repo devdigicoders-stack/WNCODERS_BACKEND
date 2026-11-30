@@ -1,5 +1,12 @@
 const Project = require('../models/Project');
 
+// Helper to strip API domain/port from uploaded image paths so only clean relative path is stored
+const sanitizeImageUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  const match = url.match(/^(?:https?:\/\/[^\/]+)?(\/uploads\/.+)$/i);
+  return match ? match[1] : url;
+};
+
 // @desc    Get all projects
 // @route   GET /api/projects
 // @access  Public
@@ -43,7 +50,7 @@ const createProject = async (req, res) => {
     const project = await Project.create({
       title,
       description,
-      imageUrl,
+      imageUrl: sanitizeImageUrl(imageUrl),
       projectLink,
       technologies,
       status,
@@ -67,7 +74,9 @@ const updateProject = async (req, res) => {
     if (project) {
       project.title = req.body.title || project.title;
       project.description = req.body.description || project.description;
-      project.imageUrl = req.body.imageUrl || project.imageUrl;
+      if (req.body.imageUrl !== undefined) {
+        project.imageUrl = sanitizeImageUrl(req.body.imageUrl);
+      }
       project.projectLink = req.body.projectLink || project.projectLink;
       project.technologies = req.body.technologies || project.technologies;
       project.status = req.body.status || project.status;

@@ -1,5 +1,12 @@
 const Blog = require('../models/Blog');
 
+// Helper to strip API domain/port from uploaded image paths so only clean relative path is stored
+const sanitizeImageUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  const match = url.match(/^(?:https?:\/\/[^\/]+)?(\/uploads\/.+)$/i);
+  return match ? match[1] : url;
+};
+
 // @desc    Get all blogs
 // @route   GET /api/blogs
 // @access  Public
@@ -75,7 +82,7 @@ exports.createBlog = async (req, res) => {
       category,
       author,
       readTime,
-      image,
+      image: sanitizeImageUrl(image),
       tags: tags ? (Array.isArray(tags) ? tags : tags.split(',').map(t => t.trim()).filter(Boolean)) : [],
       faqs: faqs ? (typeof faqs === 'string' ? JSON.parse(faqs) : faqs) : []
     });
@@ -107,6 +114,10 @@ exports.updateBlog = async (req, res) => {
 
     if (updateData.tags && typeof updateData.tags === 'string') {
       updateData.tags = updateData.tags.split(',').map(t => t.trim()).filter(Boolean);
+    }
+
+    if (updateData.image !== undefined) {
+      updateData.image = sanitizeImageUrl(updateData.image);
     }
     if (updateData.faqs && typeof updateData.faqs === 'string') {
       try {

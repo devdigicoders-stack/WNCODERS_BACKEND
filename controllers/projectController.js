@@ -5,7 +5,7 @@ const Project = require('../models/Project');
 // @access  Public
 const getProjects = async (req, res) => {
   try {
-    const projects = await Project.find().populate('category').sort({ createdAt: -1 });
+    const projects = await Project.find().populate('category').sort({ order: 1, createdAt: -1 });
     res.status(200).json(projects);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -34,7 +34,7 @@ const getProjectById = async (req, res) => {
 // @access  Private
 const createProject = async (req, res) => {
   try {
-    const { title, description, imageUrl, projectLink, technologies, status, category } = req.body;
+    const { title, description, imageUrl, projectLink, technologies, status, category, order } = req.body;
 
     if (!title || !description || !imageUrl || !projectLink || !technologies || !category) {
       return res.status(400).json({ message: 'Please provide all fields' });
@@ -48,6 +48,7 @@ const createProject = async (req, res) => {
       technologies,
       status,
       category,
+      order: order !== undefined && order !== '' ? Number(order) : 0,
     });
 
     res.status(201).json(project);
@@ -71,6 +72,9 @@ const updateProject = async (req, res) => {
       project.technologies = req.body.technologies || project.technologies;
       project.status = req.body.status || project.status;
       project.category = req.body.category || project.category;
+      if (req.body.order !== undefined) {
+        project.order = Number(req.body.order);
+      }
 
       const updatedProject = await project.save();
       res.status(200).json(updatedProject);

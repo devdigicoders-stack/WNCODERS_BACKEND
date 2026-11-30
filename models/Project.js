@@ -31,6 +31,10 @@ const projectSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
       required: [true, 'Please add a category'],
+    },
+    order: {
+      type: Number,
+      default: 0,
     }
   },
   {

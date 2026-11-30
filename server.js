@@ -1,3 +1,10 @@
+const dns = require('dns');
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+} catch (e) {
+  // Ignore if not supported in environment
+}
+
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -14,6 +21,7 @@ const uploadRoutes = require('./routes/uploadRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
 const clientLogoRoutes = require('./routes/clientLogoRoutes');
+const sliderRoutes = require('./routes/sliderRoutes');
 const path = require('path');
 
 // Connect to database
@@ -29,6 +37,7 @@ app.use(helmet({ crossOriginResourcePolicy: false }));
 
 // Serve static folder for uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(express.static(path.join(__dirname, 'uploads')));
 
 // Basic Route
 app.get('/', (req, res) => {
@@ -47,6 +56,7 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/client-logos', clientLogoRoutes);
+app.use('/api/sliders', sliderRoutes);
 
 const PORT = process.env.PORT || 5000;
 
